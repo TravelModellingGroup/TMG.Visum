@@ -45,5 +45,16 @@ public sealed class STSUParameters
     /// <summary>
     /// The name of the boolean Link attribute to determine whether the link contains an exclusive bus facility
     /// </summary>
-    public required string BusFacilityAttributeName {  get; init; }
+    public required string ExclusiveFacilityAttributeName {  get; init; }
+
+    /// <summary>
+    /// The name of an extra attribute that specifies the change to apply to this segments travel time (in seconds). Times will be clamped to zero.
+    /// </summary>
+    public required string TransitProfileItemTimeModifierAttributeName { get; init; }
+
+    /// <summary>
+    /// The name of an extra attribute that specifies the transit speed of a Time Profile Attribute, this overrides the default EROW speed. If this attribute is not specified, or if the value is zero, the default EROW speed will be used.
+    /// </summary>
+    public required string ExclusiveROWSpeedAttribute { get; init; }
+
 }

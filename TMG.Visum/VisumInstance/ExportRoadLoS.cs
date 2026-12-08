@@ -14,9 +14,9 @@ public partial class VisumInstance
     public List<VisumMatrix> CalculateRoadLoS(VisumDemandSegment segment, List<RoadAssignment.PrTLosTypes> types, PrTLoSSearchCriterion searchCriterion)
     {
         string? tempFileName = null;
+        _lock.EnterWriteLock();
         try
         {
-            _lock.EnterWriteLock();
             ObjectDisposedException.ThrowIf(_visum is null, this);
             ClearMatrices(segment, types);
             tempFileName = WriteProcedure((writer) =>

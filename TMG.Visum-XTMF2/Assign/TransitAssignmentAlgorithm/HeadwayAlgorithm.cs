@@ -109,10 +109,16 @@ public sealed class HeadwayAlgorithm : TransitAssignmentAlgorithmModule
         [Parameter(Name = "Default EROW Speed", DefaultValue = "20.0", Description = "The speed that transit lines will travel at that belong to this STSU Class.", Index = 5)]
         public IFunction<float> DefaultEROWSpeed = null!;
 
-        [Parameter(Name = "Attribute For Bus Facility", DefaultValue = "", Description = "The name of the boolean Links attribute in Visum that indicated whether the link has an exclusive bus facility. Can be empty if no such attribute exists; in this case new links open only to buses must be used.", Index = 6)]
-        public IFunction<string> ExclusiveBusFacilityAttribute = null!;
+        [Parameter(Name = "Exclusive Facility Attribute", DefaultValue = "", Description = "The name of the boolean time profile item attribute in Visum that indicated whether the time profile item uses an exclusive bus facility. Can be empty if no such attribute exists; in this case new links open only to buses must be used.", Index = 6)]
+        public IFunction<string> ExclusiveFacilityAttributeName = null!;
 
-        [Parameter(Name = "Filter File", DefaultValue = "", Description = "The filter used to select lines to apply the calculation to.", Index = 7)]
+        [Parameter(Name = "TPI Time Modifier Attribute Name", DefaultValue = "", Description = "The name of an extra attribute that specifies the change to apply to this segments travel time (in seconds). Times will be clamped to zero.", Index = 7)]
+        public IFunction<string> TransitProfileItemTimeModifierAttributeName = null!;
+
+        [Parameter(Name = "Exclusive ROW Speed Attribute", DefaultValue = "", Description = "The name of the time profile item attribute that specifies the exclusive right-of-way speed, leave empty if none exists.", Index = 8)]
+        public IFunction<string> ExclusiveROWSpeedAttribute = null!;
+
+        [Parameter(Name = "Filter File", DefaultValue = "", Description = "The filter used to select lines to apply the calculation to.", Index = 9)]
         public IFunction<string> FilterFile = null!;
 
         public bool RuntimeValidation(ref string? error)
@@ -202,7 +208,9 @@ public sealed class HeadwayAlgorithm : TransitAssignmentAlgorithmModule
                 DefaultEROWSpeed = x.DefaultEROWSpeed.Invoke(),
                 StopDuration = x.DefaultDuration.Invoke(),
                 FilterFileName = Path.GetFullPath(x.FilterFile.Invoke()),
-                BusFacilityAttributeName = x.ExclusiveBusFacilityAttribute.Invoke()
+                ExclusiveFacilityAttributeName = x.ExclusiveFacilityAttributeName.Invoke(),
+                TransitProfileItemTimeModifierAttributeName = x.TransitProfileItemTimeModifierAttributeName.Invoke(),
+                ExclusiveROWSpeedAttribute = x.ExclusiveROWSpeedAttribute.Invoke()
             })
             .ToArray();
     }

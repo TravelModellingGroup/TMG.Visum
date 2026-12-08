@@ -196,7 +196,9 @@ public class TestTransitAssignment
                             DefaultEROWSpeed = defaultSpeed,
                             StopDuration = defaultStopDuration,
                             FilterFileName = "Bus.fil",
-                            BusFacilityAttributeName = "ExclusiveBusFacility"
+                            ExclusiveFacilityAttributeName = "ExclusiveBusFacility",
+                            TransitProfileItemTimeModifierAttributeName = "",
+                            ExclusiveROWSpeedAttribute = ""
                         }
                     ]
                 });

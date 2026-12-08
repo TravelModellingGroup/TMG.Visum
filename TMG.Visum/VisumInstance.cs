@@ -120,9 +120,9 @@ public sealed partial class VisumInstance : IDisposable
     /// <param name="versionFile">The version file to load.</param>
     public void LoadVersionFile(string versionFile)
     {
+        _lock.EnterWriteLock();
         try
         {
-            _lock.EnterWriteLock();
             ObjectDisposedException.ThrowIf(_visum is null, this);
             VersionFile = Path.GetFullPath(versionFile);
             if(_previouslyLoaded)
