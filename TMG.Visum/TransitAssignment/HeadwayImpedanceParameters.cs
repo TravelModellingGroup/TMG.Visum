@@ -431,19 +431,31 @@ public sealed class HeadwayImpedanceParameters : TransitAlgorithmParameters
             // Update Filter
             instance.OpenFilterInner(parameter.FilterFileName);
             instance.SetLineGroupFilterInternal(true);
-            var autoTimes = $"TCUR_PRTSYS({parameter.AutoDemandSegment})";
-            var hasBusFacility = parameter.BusFacilityAttributeName;
+
+            var autoSpeed = $"[LINEROUTEITEM\\OUTLINK\\VCUR_PRTSYS({parameter.AutoDemandSegment})]";
+            var exclusiveRoW = string.IsNullOrWhiteSpace(parameter.ExclusiveFacilityAttributeName) ? "0" : $"[{parameter.ExclusiveFacilityAttributeName}]";
+            var timeModifier = string.IsNullOrWhiteSpace(parameter.TransitProfileItemTimeModifierAttributeName) ? "" : $"[{parameter.TransitProfileItemTimeModifierAttributeName}] + ";
+            var erowSpeed = string.IsNullOrWhiteSpace(parameter.ExclusiveROWSpeedAttribute) ? null : $"[{parameter.ExclusiveROWSpeedAttribute}]";
+
+            // [POSTLENGTH] = The length from this time profile item to the next one.
+            // Legnth and Speed in KM and hours
+
+            // Time Profile time = MAX(`timeModifier + ` 3600 * [POSTLENGTH] / IF(erowSpeed > 0, erowSpeed, IF(autoSpeed > 0 & !exclusiveRoW, autoSpeed / autocorrelation, defaultSpeed)), 0)
+
+            var speed = erowSpeed is not null ?
+                // IF(erowSpeed > 0, erowSpeed, IF(autoSpeed > 0 & !exclusiveRoW, autoSpeed / autocorrelation, defaultSpeed))
+                $"IF({erowSpeed} > 0, {erowSpeed}, IF({exclusiveRoW} | ({autoSpeed} <= 0), {parameter.DefaultEROWSpeed}, {autoSpeed} / {parameter.AutoCorrelation}))"
+                // erowSpeed is null
+                : $"IF({exclusiveRoW} | ({autoSpeed} <= 0), {parameter.DefaultEROWSpeed}, {autoSpeed} / {parameter.AutoCorrelation})";
 
             // Setup Runtime
             instance.ExecuteEditAttributeInternal(new EditAttributeParameters()
             {
-                NetObjectType = "LINK",
+                NetObjectType = "TIMEPROFILEITEM",
                 OnlyActive = true,
-                ResultAttributeName = $"ADDVAL1",
-                // 3600 because VISUM uses seconds for time
-                Formula = $"IF(([{autoTimes}] < 9999)" + 
-                    (string.IsNullOrEmpty(hasBusFacility) ? "" : $" & ![{hasBusFacility}]") + 
-                    $", [{autoTimes}], 3600 * [LENGTH] / {parameter.DefaultEROWSpeed})"
+                ResultAttributeName = $"ADDVAL",
+                // 3600 because VISUM uses seconds for time (timeModifier has the plus)
+                Formula = $"MAX( {timeModifier} 3600 * [POSTLENGTH] / {speed}, 0)",
             });
 
             // Apply to lines in the filter
@@ -451,12 +463,11 @@ public sealed class HeadwayImpedanceParameters : TransitAlgorithmParameters
             {
                 AddValues = false,
                 UpdateRunTime = true,
-                RunTimeLinkFactor = parameter.AutoCorrelation,
-                RunTimeLinkAttrId = "ADDVAL1",
-                RunTimeMethod = "FROMLINKATTR",
+                RunTimeTimeProfileItemFactor = 1.0f,
+                RunTimeTimeProfileItemAttrId = "ADDVAL",
+                RunTimeMethod = "FROMTPIATTR",
                 RunTimeGuardOnlyActiveLinks = true,
                 OnlyActiveTimeProfileItems = true,
-
             });
         }
     }

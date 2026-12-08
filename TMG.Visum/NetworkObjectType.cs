@@ -5,9 +5,11 @@
 /// </summary>
 public enum NetworkObjectType
 {
-    Node,
-    Link,
-    TimeProfile,
+    Node = 0,
+    Link = 1,
+    TimeProfile = 2,
+    TimeProfileItem = 3,
+    Turn = 4,
 
 }
 
@@ -32,6 +34,8 @@ internal static class NetworkObjectTypeHelper
             NetworkObjectType.Node => visum.Net.Nodes.Attributes,
             NetworkObjectType.Link => visum.Net.Links.Attributes,
             NetworkObjectType.TimeProfile => visum.Net.TimeProfiles.Attributes,
+            NetworkObjectType.TimeProfileItem => visum.Net.TimeProfileItems.Attributes,
+            NetworkObjectType.Turn => visum.Net.Turns.Attributes,
             _ => throw new NotImplementedException("Unknown NetworkObjectType"),
         };
     }
@@ -66,6 +70,12 @@ internal static class NetworkObjectTypeHelper
                 break;
             case NetworkObjectType.TimeProfile:
                 visum.Net.TimeProfiles.AddUserDefinedAttribute(name, name, name, convertedType);
+                break;
+            case NetworkObjectType.TimeProfileItem:
+                visum.Net.TimeProfileItems.AddUserDefinedAttribute(name, name, name, convertedType);
+                break;
+            case NetworkObjectType.Turn:
+                visum.Net.Turns.AddUserDefinedAttribute(name, name, name, convertedType);
                 break;
             default:
                 throw new NotImplementedException("Unknown NetworkObjectType");

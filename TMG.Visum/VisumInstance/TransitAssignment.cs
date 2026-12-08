@@ -69,14 +69,20 @@ public partial class VisumInstance
         }
         finally
         {
-            // clean-up the temporary time series
-            if (tempTimeSeries is not null)
+            try
             {
-                var number = tempTimeSeries.Number;
-                tempTimeSeries.Dispose();
-                RemoveStandardTimeSeriesInternal(number);
+                // clean-up the temporary time series
+                if (tempTimeSeries is not null)
+                {
+                    var number = tempTimeSeries.Number;
+                    tempTimeSeries.Dispose();
+                    RemoveStandardTimeSeriesInternal(number);
+                }
             }
-            _lock.ExitWriteLock();
+            finally
+            {
+                _lock.ExitWriteLock();
+            }
         }
     }
 
